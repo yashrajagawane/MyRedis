@@ -1,91 +1,117 @@
 # MyRedis
 
 <p align="center">
-  <strong>A Redis-inspired in-memory database built from scratch in Java 21.</strong><br>
-  Custom TCP server · RESP2 protocol · Virtual threads · AOF and snapshot persistence
+  <strong>A Redis-inspired in-memory database, built from the wire up in Java 21.</strong><br>
+  A compact systems project exploring protocols, concurrency, data structures, and durability.
 </p>
 
 <p align="center">
   <a href="https://github.com/yashrajagawane/MyRedis/actions/workflows/ci.yml"><img src="https://github.com/yashrajagawane/MyRedis/actions/workflows/ci.yml/badge.svg" alt="CI status"></a>
-  <a href="https://github.com/yashrajagawane/MyRedis/releases"><img src="https://img.shields.io/github/v/release/yashrajagawane/MyRedis?display_name=tag&sort=semver" alt="Latest release"></a>
-  <a href="https://github.com/yashrajagawane/MyRedis/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT License"></a>
-  <img src="https://img.shields.io/badge/Java-21-orange.svg" alt="Java 21">
+  <img src="https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white" alt="Java 21">
+  <img src="https://img.shields.io/badge/Protocol-RESP2-4169E1" alt="RESP2 protocol subset">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-2ea44f.svg" alt="MIT license"></a>
 </p>
 
-MyRedis is a compact, educational Redis-compatible server designed to make the
-important ideas behind an in-memory database visible: wire protocols,
-concurrent client handling, typed storage, expiration, persistence, recovery,
-and operational limits. It has no dependency on Redis itself and does not use
-Jedis, Lettuce, Spring Boot, or another Redis implementation.
+<p align="center">
+  <a href="#why-myredis">Overview</a> ·
+  <a href="#capabilities">Capabilities</a> ·
+  <a href="#quick-start">Quick start</a> ·
+  <a href="#architecture">Architecture</a> ·
+  <a href="#configuration">Configuration</a> ·
+  <a href="#compatibility-and-security">Compatibility & security</a>
+</p>
 
-> **Scope:** MyRedis is suitable for learning, local development, demonstrations,
-> and controlled experiments. It is not a drop-in replacement for production
-> Redis and does not claim full Redis compatibility.
+---
 
-## Highlights
+## Why MyRedis
 
-- Java 21 with virtual-thread client handling
-- Custom blocking TCP server with per-client error isolation
-- RESP2 request and response support plus a convenient plain-text format
-- Strings, lists, sets, hashes, and sorted sets
-- Atomic signed 64-bit counters with `INCR`, `DECR`, and `INCRBY`
-- Lazy and active key expiration with `EXPIRE`, `PEXPIRE`, `TTL`, and `PERSIST`
-- Append-only file (AOF) and atomic snapshot persistence
-- Deterministic snapshot-plus-AOF-tail recovery
-- Redis-style `MULTI`, `EXEC`, and `DISCARD` transactions
-- Separate Pub/Sub subsystem with bounded subscriber queues
-- Optional password authentication, idle timeouts, connection limits, and
-  per-client command rate limiting
-- `INFO` diagnostics, structured logging, JMH benchmarks, Docker, and CI
+MyRedis is a small, readable server for exploring the ideas behind an
+in-memory data store. It implements its own TCP server and RESP2 command path,
+then connects that path to typed storage, expiration, persistence, and runtime
+diagnostics. Redis itself is not a runtime dependency; neither are Jedis,
+Lettuce, Spring Boot, or another Redis implementation.
+
+The project is intended for learning, local development, demonstrations, and
+controlled experiments. It is **not a drop-in replacement for Redis** and
+does not claim complete Redis compatibility or production-grade hardening.
+
+## Capabilities
+
+| Area | What you can explore |
+| --- | --- |
+| **Networking** | Custom blocking TCP server, Java 21 virtual-thread client handling, connection limits, and idle timeouts |
+| **Protocol** | RESP2 command arrays and a simple line-based interface, with bounded request sizes |
+| **Data** | Strings, lists, sets, hashes, sorted sets, and signed 64-bit counters |
+| **Expiration** | `EXPIRE`, `PEXPIRE`, `TTL`, and `PERSIST`, with lazy checks and scheduled cleanup |
+| **Durability** | Append-only file (AOF), configurable fsync policy, atomic snapshots, and snapshot-plus-AOF recovery |
+| **Coordination** | Per-connection `MULTI`/`EXEC`/`DISCARD` command queues and bounded-queue Pub/Sub |
+| **Operations** | Optional password authentication, per-client rate limiting, `INFO` metrics, structured logs, Docker, and CI |
+| **Learning tools** | Focused documentation, automated tests, and separate JMH benchmark sources |
+
+## Command surface
+
+The command set is intentionally focused. Follow the linked reference for
+syntax, return values, and edge cases.
+
+| Category | Commands |
+| --- | --- |
+| Server | `PING`, `QUIT`, `INFO`, `AUTH` |
+| Transactions | `MULTI`, `EXEC`, `DISCARD` |
+| Pub/Sub | `SUBSCRIBE`, `UNSUBSCRIBE`, `PUBLISH` |
+| Strings | `SET`, `GET`, `DEL`, `EXISTS` |
+| Counters | `INCR`, `DECR`, `INCRBY` |
+| Lists | `LPUSH`, `RPUSH`, `LPOP`, `RPOP`, `LRANGE`, `LLEN` |
+| Sets | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD` |
+| Hashes | `HSET`, `HGET`, `HDEL`, `HGETALL`, `HEXISTS` |
+| Sorted sets | `ZADD`, `ZRANGE`, `ZSCORE`, `ZREM`, `ZRANK` |
+| Expiration | `EXPIRE`, `PEXPIRE`, `TTL`, `PERSIST` |
+
+See the full [command reference](COMMANDS.md) and the
+[compatibility guide](docs/compatibility.md).
+
+## A quick look
+
+The looping terminal animation walks through a sample session with strings,
+counters, lists, and expiration commands. The animation is stored in this
+repository, so the README does not rely on an external image host.
+
+<p align="center">
+  <img src="docs/assets/myredis-terminal-demo.gif" alt="Animated terminal session showing PING, SET, GET, INCR, LPUSH, and LRANGE commands against MyRedis" width="920">
+</p>
 
 ## Quick start
 
-### Requirements
+### Prerequisites
 
 - Java 21
-- Maven 3.9+ (or the Maven wrapper, if available)
-- Docker is optional
-- `redis-cli` is optional and useful for protocol compatibility checks
+- Maven 3.9 or newer
+- Optional: [`redis-cli`](https://redis.io/docs/latest/develop/tools/cli/) for RESP2 checks
+- Optional: Docker for a containerized run
 
-Build and test:
+Build the executable JAR:
 
 ```bash
-mvn test
 mvn package
 ```
 
-Start the server:
+Start the server with its defaults:
 
 ```bash
 java -jar target/myredis-0.1.0-SNAPSHOT.jar
 ```
 
-The default server listens on `127.0.0.1:6379` and stores persistence files
-under `data/`.
+MyRedis listens on `127.0.0.1:6379` by default. AOF and snapshot files are
+written under `data/`.
 
-Connect with Redis CLI:
+### Connect and try it
+
+With Redis CLI:
 
 ```bash
-redis-cli -p 6379
+redis-cli -h 127.0.0.1 -p 6379
 ```
 
-Or use the plain-text format from a terminal:
-
-```text
-PING
-SET greeting hello
-GET greeting
-```
-
-Expected responses:
-
-```text
-PONG
-OK
-hello
-```
-
-## Example session
+Then run a short session:
 
 ```text
 127.0.0.1:6379> SET user:1 Yashraj EX 3600
@@ -104,255 +130,218 @@ OK
 (integer) 3599
 ```
 
-## Supported commands
+For a quick manual check, connect with any TCP client and send one
+whitespace-separated command per line:
 
-MyRedis supports the following tested command subset. See the complete
-[command reference](COMMANDS.md) and [compatibility notes](docs/compatibility.md)
-for syntax, return values, edge cases, and intentional differences.
+```text
+PING
+SET greeting hello
+GET greeting
+```
 
-| Category | Commands |
-| --- | --- |
-| Server | `PING`, `QUIT`, `INFO`, `AUTH` |
-| Transactions | `MULTI`, `EXEC`, `DISCARD` |
-| Pub/Sub | `SUBSCRIBE`, `UNSUBSCRIBE`, `PUBLISH` |
-| Strings | `SET`, `GET`, `DEL`, `EXISTS` |
-| Counters | `INCR`, `DECR`, `INCRBY` |
-| Lists | `LPUSH`, `RPUSH`, `LPOP`, `RPOP`, `LRANGE`, `LLEN` |
-| Sets | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD` |
-| Hashes | `HSET`, `HGET`, `HDEL`, `HGETALL`, `HEXISTS` |
-| Sorted sets | `ZADD`, `ZRANGE`, `ZSCORE`, `ZREM`, `ZRANK` |
-| Expiration | `EXPIRE`, `PEXPIRE`, `TTL`, `PERSIST` |
+This plain-text format splits arguments on whitespace. Use RESP2 bulk strings
+when values need to contain spaces or other special characters.
 
 ## Architecture
 
-```mermaid
-flowchart TD
-    Client[Redis CLI or TCP client]
-    Server[TCP server\nvirtual-thread client handler]
-    Protocol[RESP2 decoder / encoder]
-    Commands[Command parser and registry]
-    Storage[Thread-safe in-memory storage]
-    Expiration[Expiration manager\nand active cleanup scheduler]
-    Persistence[Persistence manager]
-    AOF[AOF writer]
-    Snapshot[Snapshot writer / loader]
-    Metrics[Metrics and structured logging]
+The server keeps the network, protocol, command, storage, and persistence
+boundaries separate:
 
-    Client --> Server --> Protocol --> Commands
-    Commands --> Storage
-    Commands --> Expiration
-    Commands --> Persistence
-    Commands --> Metrics
-    Persistence --> AOF
-    Persistence --> Snapshot
-    Expiration --> Storage
+```mermaid
+flowchart LR
+    Client[RESP2 client or TCP terminal] --> Socket[TCP listener]
+    Socket --> Handler[Virtual-thread client handler]
+    Handler --> Protocol[RESP2 decoder and encoder]
+    Protocol --> Commands[Command parser and registry]
+    Commands --> Storage[Typed in-memory storage]
+    Commands --> Expiry[Expiration manager]
+    Commands --> Persistence[Persistence manager]
+    Commands --> Metrics[Runtime metrics]
+    Expiry --> Scheduler[Active cleanup scheduler]
+    Persistence --> AOF[AOF writer and replayer]
+    Persistence --> Snapshot[Snapshot writer and loader]
+    AOF --> Disk[(Persistence files)]
+    Snapshot --> Disk
 ```
 
-The request path is deliberately separated:
+The request path is:
 
 ```text
-TCP networking → RESP protocol → command parsing → command execution
-             → storage / expiration / persistence / metrics
+socket → decode → parse → execute → storage / expiry / persistence → encode
 ```
 
-Read the design documentation for implementation ownership and rationale:
+For the code-level boundaries and concurrency notes, see
+[architecture](docs/architecture.md), [networking](docs/networking.md), and
+[concurrency](docs/concurrency.md).
 
-- [Architecture](docs/architecture.md)
-- [Networking](docs/networking.md)
-- [Protocol](docs/protocol.md)
-- [Storage engine](docs/storage-engine.md)
-- [Concurrency](docs/concurrency.md)
-- [Design decisions](docs/design-decisions.md)
+## Data model and behavior
 
-## Data model
-
-| Type | Internal representation | Example use |
+| Type | Internal representation | Typical use |
 | --- | --- | --- |
-| String | `String` | Configuration, tokens, values |
-| List | `ArrayDeque<String>` | Queues and ordered items |
-| Set | `HashSet<String>` | Membership and uniqueness |
-| Hash | `HashMap<String, String>` | Records and attributes |
+| String | Java `String` | Text, tokens, and counter values |
+| List | `Deque<String>` | Ordered work queues |
+| Set | `Set<String>` | Unique membership |
+| Hash | `Map<String, String>` | Records with named fields |
 | Sorted set | Score map plus ordered entries | Rankings and priority queues |
 
-Storage is held in a concurrent keyspace. Mutable values are protected with
-focused per-value locking, while command-level mutation ordering is coordinated
-for persistence consistency.
+The keyspace uses a concurrent map. Collection values are updated through
+focused storage operations, and compound collection operations synchronize on
+the value. Sorted-set order is deterministic by score and then member name.
+Counter updates are atomic per key, preserve an existing TTL, and reject
+invalid integers and signed 64-bit overflow.
 
-
+Expiration timestamps are tracked separately from values. Reads and writes
+perform lazy expiration checks, while a scheduler removes expired keys that
+have not been accessed. See the [storage](docs/storage-engine.md) and
+[expiration](docs/expiration.md) guides for details.
 
 ## Persistence and recovery
 
-Persistence is enabled by default:
+Persistence is enabled by default. Successful mutating commands are appended
+to the AOF. Periodic and shutdown snapshots write a replayable keyspace
+baseline and the corresponding AOF byte offset.
 
-1. Successful mutating commands are appended to the AOF.
-2. Periodic or explicit snapshots write a replayable keyspace baseline.
-3. Snapshot files are written through a temporary file and replaced atomically
-   where the filesystem supports it.
-4. Startup loads the snapshot and replays the AOF tail from the stored offset.
-5. An incomplete final AOF record is treated as an interrupted write and safely
-   truncated; corruption before the final record fails recovery.
+On startup, MyRedis loads the snapshot and replays the AOF tail after that
+offset. Snapshot replacement uses a temporary file and an atomic move where
+the filesystem supports it. An incomplete final AOF record is truncated during
+recovery; malformed records earlier in the file fail recovery.
 
-The supported fsync policies are `ALWAYS`, `EVERY_SECOND`, and `NEVER`.
-Persistence shutdown is idempotent and safely closes scheduled tasks and file
-resources. See [persistence and recovery](docs/persistence.md) for guarantees
-and limitations.
+| Fsync policy | Behavior |
+| --- | --- |
+| `ALWAYS` | Force the AOF channel after each append |
+| `EVERY_SECOND` | Flush and force on a scheduled one-second interval |
+| `NEVER` | Flush buffered output without forcing each append |
+
+These mechanisms are single-process persistence, not replication or backup.
+Read [persistence and recovery](docs/persistence.md) for guarantees and
+operational limitations.
 
 ## Configuration
 
-Configuration precedence is:
+Configuration is applied in this order:
 
 ```text
-built-in defaults → configuration file → MYREDIS_* environment variables → CLI flags
+built-in defaults → config file → MYREDIS_* environment → CLI options
 ```
 
-Use the checked-in [myredis.conf](myredis.conf) as a starting point:
-
-```bash
-java -jar target/myredis-0.1.0-SNAPSHOT.jar \
-  --config ./myredis.conf \
-  --port 6380 \
-  --aof-fsync EVERY_SECOND
-```
-
-Important settings include:
+Use the checked-in [myredis.conf](myredis.conf), or pass a custom file with
+`--config <path>`. Common settings are shown below; the
+[configuration guide](docs/configuration.md) lists every environment variable.
 
 | Setting | Default | Purpose |
 | --- | --- | --- |
 | `host` | `127.0.0.1` | Bind address |
-| `port` | `6379` | TCP port; `0` is useful in tests |
+| `port` | `6379` | TCP port; `0` chooses an ephemeral port |
 | `aof.enabled` | `true` | Enable AOF and snapshots |
-| `aof.fsync` | `ALWAYS` | Durability policy |
-| `snapshot.interval.seconds` | `60` | Periodic snapshot interval; `0` disables it |
-| `limits.max.value.bytes` | `16777216` | Maximum request value size |
-| `limits.max.array.elements` | `1024` | Maximum RESP command-array size |
-| `limits.max.connections` | `10000` | Maximum accepted clients |
-| `auth.password` | empty | Optional password authentication |
+| `aof.fsync` | `ALWAYS` | `ALWAYS`, `EVERY_SECOND`, or `NEVER` |
+| `snapshot.interval.seconds` | `60` | Periodic snapshot interval; `0` disables periodic snapshots |
+| `limits.max.value.bytes` | `16777216` | Maximum RESP bulk or plain-text command size |
+| `limits.max.array.elements` | `1024` | Maximum RESP command-array length |
+| `limits.max.connections` | `10000` | Maximum concurrent client connections |
+| `auth.password` | empty | Optional shared password; empty disables authentication |
 | `limits.client.idle.timeout.seconds` | `0` | Idle timeout; `0` disables it |
 | `limits.max.commands.per.second` | `0` | Per-client rate limit; `0` disables it |
 
-All configuration is validated before startup. See the full
-[configuration guide](docs/configuration.md).
+Example override:
 
-## Docker
+```bash
+java -jar target/myredis-0.1.0-SNAPSHOT.jar --port 6380 --aof-fsync EVERY_SECOND
+```
 
-Build and run with persistent storage:
+## Run with Docker
+
+Build the image and start a container with a named data volume:
 
 ```bash
 docker build -t myredis .
-docker run --rm \
-  --name myredis \
+docker volume create myredis-data
+docker run --rm --name myredis \
   -p 6379:6379 \
-  -e MYREDIS_AUTH_PASSWORD=change-me \
   -v myredis-data:/app/data \
   myredis
 ```
 
-Connect to the container:
+Connect from the host with `redis-cli -p 6379`. To enable the optional
+password, set `MYREDIS_AUTH_PASSWORD` on the container and authenticate with
+`redis-cli -p 6379 -a <password>`.
+
+The image runs as the non-root `myredis` user, declares `/app/data` as its
+persistence volume, includes a health check, and handles SIGTERM. Its
+container-specific configuration binds to `0.0.0.0` so published ports are
+reachable. Apply network controls before exposing the container beyond a
+trusted environment; see [security guidance](docs/security.md).
+
+## Build and verification
+
+Run the automated test suite and package the executable JAR:
 
 ```bash
-redis-cli -p 6379 -a change-me
+mvn test
+mvn package
 ```
 
-The image uses a non-root `myredis` user, container-aware JVM settings, a
-health check, a configurable port, `/app/data` for persistence, and SIGTERM
-handling. Do not expose an unauthenticated instance directly to the public
-internet. See [security guidance](docs/security.md).
-
-## Testing and verification
-
-Run the normal verification commands:
+Compile the separate JMH benchmark sources when needed:
 
 ```bash
-mvn test          # unit, protocol, integration, persistence, and load tests
-mvn package       # compile and build the shaded executable JAR
-mvn test-compile  # compile benchmark classes
+mvn test-compile
 ```
 
-The test suite covers storage types, wrong-type errors, numeric overflow,
-expiration, RESP2 framing, malformed input, partial reads, pipelining,
-transactions, Pub/Sub, concurrent clients, connection limits, persistence
-recovery, corrupted files, configuration validation, and graceful shutdown.
+Tests cover storage types, expiration, protocol framing and malformed input,
+transactions, Pub/Sub, connection limits, persistence recovery, configuration,
+and shutdown behavior. The GitHub Actions workflow also builds the Docker image
+and runs container health and persistence smoke checks. Benchmark sources and
+methodology are documented in [benchmarking](docs/benchmarking.md).
 
-JMH benchmark sources live under `src/test/java/com/myredis/benchmark`. They
-are intentionally separate from the default test suite. See
-[testing](docs/testing.md) and [benchmarking](docs/benchmarking.md) for the
-methodology and current limitations.
+## Compatibility and security
 
-## Observability
+MyRedis supports a tested subset of RESP2 and Redis-style commands. It handles
+command arrays of bulk strings, nulls, arrays, errors, pipelined requests, and
+partial TCP reads. Compatibility is command-by-command; check the
+[compatibility matrix](docs/compatibility.md) before relying on Redis-specific
+behavior.
 
-Use the `INFO` command to inspect operational counters, including connected
-clients, command counts, command latency percentiles, expirations, AOF writes,
-snapshots, and persistence errors. Structured logging is configured through
-`logback.xml` and the `log.level` setting.
+The default local configuration binds to loopback. Docker uses a separate
+configuration that binds to `0.0.0.0` for published ports. Optional password
+authentication is disabled by default and sends credentials without TLS.
+MyRedis has no TLS, ACLs, replication, clustering, encrypted persistence,
+memory quota, or eviction policy. Use trusted networks and firewall rules;
+this project is not hardened as a public internet-facing service. See
+[security boundaries](docs/security.md).
 
-See [observability documentation](docs/observability.md) for the current
-metrics and their interpretation.
+## Current scope
 
-## Project structure
+MyRedis is a single-process, in-memory store with optional local persistence.
+Its transaction queue executes commands in order but does not provide rollback.
+Pub/Sub uses bounded subscriber queues, so a slow subscriber may miss messages.
+These limits are intentional and are useful context for experiments and
+contributions.
+
+## Project layout
 
 ```text
-MyRedis/
-├── src/main/java/com/myredis/
-│   ├── command/          Command definitions, parser, registry, transactions
-│   ├── config/           Defaults, file/env/CLI configuration and validation
-│   ├── expiration/       TTL bookkeeping and active cleanup
-│   ├── observability/    Metrics and diagnostics
-│   ├── persistence/      AOF, snapshots, recovery, fsync policies
-│   ├── protocol/         RESP2 decoder, encoder, and limits
-│   ├── server/            TCP server, client lifecycle, Pub/Sub, connections
-│   └── storage/           Concurrent in-memory typed storage
-├── src/test/java/         Unit, integration, persistence, load, and benchmark tests
-├── docs/                  Architecture, operations, protocol, and design guides
-├── .github/workflows/     GitHub Actions CI
-├── Dockerfile             Container image definition
-├── myredis.conf           Local configuration
-├── docker-myredis.conf    Container configuration
-├── COMMANDS.md            Command reference
-└── pom.xml                Maven build and quality configuration
+src/main/java/com/myredis/
+├── command/        Command definitions, parser, and registry
+├── config/         Defaults, file/env/CLI loading, and validation
+├── expiration/     TTL bookkeeping and active cleanup
+├── observability/  Process-local metrics exposed by INFO
+├── persistence/    AOF, snapshots, and recovery
+├── protocol/       RESP2 decoder, encoder, and limits
+├── server/         TCP lifecycle, client handling, Pub/Sub, connections
+└── storage/        Concurrent typed in-memory keyspace
+src/test/java/      Unit, integration, persistence, load, and benchmark sources
+docs/               Architecture, operations, protocol, and design guides
 ```
 
-## Compatibility
-
-MyRedis implements a tested RESP2-compatible subset, not the complete Redis
-command surface. It supports Redis CLI-style command arrays, plain-text
-commands, null values, arrays, errors, pipelining, and partial TCP reads.
-
-Not implemented: full Redis command/options compatibility, ACLs, TLS,
-replication, clustering, encrypted persistence, and multi-tenant isolation.
-Consult the [compatibility matrix](docs/compatibility.md) before depending on
-Redis-specific behavior.
-
-## Security boundaries
-
-The default local configuration binds to loopback. Docker intentionally uses a
-container-specific configuration that binds to `0.0.0.0` for published ports.
-Use authentication, firewall rules, private networking, and restricted volume
-permissions before exposing a container beyond a trusted network. Password
-authentication is plaintext without TLS and is therefore not sufficient for an
-untrusted network.
-
-See [security.md](docs/security.md) for current protections and limitations.
-
-## Roadmap
-
-Potential future work includes:
-
-- Broader automated Redis client compatibility testing
-- Memory quotas and eviction policies
-- TLS and stronger authentication/ACL support
-- More failure-injection and long-running soak tests
-- Memory profiling and reproducible network benchmarks
-- Replication and clustering experiments
-
-These items are intentionally separate from the current stable implementation.
+Useful references: [command reference](COMMANDS.md) ·
+[architecture](docs/architecture.md) · [configuration](docs/configuration.md) ·
+[testing](docs/testing.md) · [design decisions](docs/design-decisions.md).
 
 ## Contributing
 
-Contributions should preserve the project boundaries between networking,
-protocol, commands, storage, expiration, persistence, and observability.
-Please include focused tests for behavior changes, update documentation when
-commands or configuration change, and run `mvn test` before opening a pull
-request.
+Keep changes aligned with the boundaries between networking, protocol,
+commands, storage, expiration, persistence, and observability. For behavior
+changes, include focused tests and update the relevant documentation. Run
+`mvn test` before proposing a change.
 
 ## License
 
