@@ -195,3 +195,24 @@ perform lazy expiration checks, while a scheduler removes expired keys that
 have not been accessed. See the [storage](docs/storage-engine.md) and
 [expiration](docs/expiration.md) guides for details.
 
+## Persistence and recovery
+
+Persistence is enabled by default. Successful mutating commands are appended
+to the AOF. Periodic and shutdown snapshots write a replayable keyspace
+baseline and the corresponding AOF byte offset.
+
+On startup, MyRedis loads the snapshot and replays the AOF tail after that
+offset. Snapshot replacement uses a temporary file and an atomic move where
+the filesystem supports it. An incomplete final AOF record is truncated during
+recovery; malformed records earlier in the file fail recovery.
+
+| Fsync policy | Behavior |
+| --- | --- |
+| `ALWAYS` | Force the AOF channel after each append |
+| `EVERY_SECOND` | Flush and force on a scheduled one-second interval |
+| `NEVER` | Flush buffered output without forcing each append |
+
+These mechanisms are single-process persistence, not replication or backup.
+Read [persistence and recovery](docs/persistence.md) for guarantees and
+operational limitations.
+
