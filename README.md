@@ -248,3 +248,26 @@ Example override:
 java -jar target/myredis-0.1.0-SNAPSHOT.jar --port 6380 --aof-fsync EVERY_SECOND
 ```
 
+## Run with Docker
+
+Build the image and start a container with a named data volume:
+
+```bash
+docker build -t myredis .
+docker volume create myredis-data
+docker run --rm --name myredis \
+  -p 6379:6379 \
+  -v myredis-data:/app/data \
+  myredis
+```
+
+Connect from the host with `redis-cli -p 6379`. To enable the optional
+password, set `MYREDIS_AUTH_PASSWORD` on the container and authenticate with
+`redis-cli -p 6379 -a <password>`.
+
+The image runs as the non-root `myredis` user, declares `/app/data` as its
+persistence volume, includes a health check, and handles SIGTERM. Its
+container-specific configuration binds to `0.0.0.0` so published ports are
+reachable. Apply network controls before exposing the container beyond a
+trusted environment; see [security guidance](docs/security.md).
+
