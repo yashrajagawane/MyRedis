@@ -142,3 +142,35 @@ GET greeting
 This plain-text format splits arguments on whitespace. Use RESP2 bulk strings
 when values need to contain spaces or other special characters.
 
+## Architecture
+
+The server keeps the network, protocol, command, storage, and persistence
+boundaries separate:
+
+```mermaid
+flowchart LR
+    Client[RESP2 client or TCP terminal] --> Socket[TCP listener]
+    Socket --> Handler[Virtual-thread client handler]
+    Handler --> Protocol[RESP2 decoder and encoder]
+    Protocol --> Commands[Command parser and registry]
+    Commands --> Storage[Typed in-memory storage]
+    Commands --> Expiry[Expiration manager]
+    Commands --> Persistence[Persistence manager]
+    Commands --> Metrics[Runtime metrics]
+    Expiry --> Scheduler[Active cleanup scheduler]
+    Persistence --> AOF[AOF writer and replayer]
+    Persistence --> Snapshot[Snapshot writer and loader]
+    AOF --> Disk[(Persistence files)]
+    Snapshot --> Disk
+```
+
+The request path is:
+
+```text
+socket → decode → parse → execute → storage / expiry / persistence → encode
+```
+
+For the code-level boundaries and concurrency notes, see
+[architecture](docs/architecture.md), [networking](docs/networking.md), and
+[concurrency](docs/concurrency.md).
+
