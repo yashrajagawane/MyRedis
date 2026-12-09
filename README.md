@@ -103,3 +103,42 @@ java -jar target/myredis-0.1.0-SNAPSHOT.jar
 MyRedis listens on `127.0.0.1:6379` by default. AOF and snapshot files are
 written under `data/`.
 
+### Connect and try it
+
+With Redis CLI:
+
+```bash
+redis-cli -h 127.0.0.1 -p 6379
+```
+
+Then run a short session:
+
+```text
+127.0.0.1:6379> SET user:1 Yashraj EX 3600
+OK
+127.0.0.1:6379> GET user:1
+"Yashraj"
+127.0.0.1:6379> INCR visits
+(integer) 1
+127.0.0.1:6379> LPUSH languages Java Rust Go
+(integer) 3
+127.0.0.1:6379> LRANGE languages 0 -1
+1) "Go"
+2) "Rust"
+3) "Java"
+127.0.0.1:6379> TTL user:1
+(integer) 3599
+```
+
+For a quick manual check, connect with any TCP client and send one
+whitespace-separated command per line:
+
+```text
+PING
+SET greeting hello
+GET greeting
+```
+
+This plain-text format splits arguments on whitespace. Use RESP2 bulk strings
+when values need to contain spaces or other special characters.
+
