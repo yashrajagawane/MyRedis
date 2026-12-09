@@ -79,3 +79,27 @@ repository, so the README does not rely on an external image host.
   <img src="docs/assets/myredis-terminal-demo.gif" alt="Animated terminal session showing PING, SET, GET, INCR, LPUSH, and LRANGE commands against MyRedis" width="920">
 </p>
 
+## Quick start
+
+### Prerequisites
+
+- Java 21
+- Maven 3.9 or newer
+- Optional: [`redis-cli`](https://redis.io/docs/latest/develop/tools/cli/) for RESP2 checks
+- Optional: Docker for a containerized run
+
+Build the executable JAR:
+
+```bash
+mvn package
+```
+
+Start the server with its defaults:
+
+```bash
+java -jar target/myredis-0.1.0-SNAPSHOT.jar
+```
+
+MyRedis listens on `127.0.0.1:6379` by default. AOF and snapshot files are
+written under `data/`.
+
