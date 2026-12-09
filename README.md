@@ -48,3 +48,24 @@ does not claim complete Redis compatibility or production-grade hardening.
 | **Operations** | Optional password authentication, per-client rate limiting, `INFO` metrics, structured logs, Docker, and CI |
 | **Learning tools** | Focused documentation, automated tests, and separate JMH benchmark sources |
 
+## Command surface
+
+The command set is intentionally focused. Follow the linked reference for
+syntax, return values, and edge cases.
+
+| Category | Commands |
+| --- | --- |
+| Server | `PING`, `QUIT`, `INFO`, `AUTH` |
+| Transactions | `MULTI`, `EXEC`, `DISCARD` |
+| Pub/Sub | `SUBSCRIBE`, `UNSUBSCRIBE`, `PUBLISH` |
+| Strings | `SET`, `GET`, `DEL`, `EXISTS` |
+| Counters | `INCR`, `DECR`, `INCRBY` |
+| Lists | `LPUSH`, `RPUSH`, `LPOP`, `RPOP`, `LRANGE`, `LLEN` |
+| Sets | `SADD`, `SREM`, `SMEMBERS`, `SISMEMBER`, `SCARD` |
+| Hashes | `HSET`, `HGET`, `HDEL`, `HGETALL`, `HEXISTS` |
+| Sorted sets | `ZADD`, `ZRANGE`, `ZSCORE`, `ZREM`, `ZRANK` |
+| Expiration | `EXPIRE`, `PEXPIRE`, `TTL`, `PERSIST` |
+
+See the full [command reference](COMMANDS.md) and the
+[compatibility guide](docs/compatibility.md).
+
