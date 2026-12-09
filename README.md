@@ -174,3 +174,24 @@ For the code-level boundaries and concurrency notes, see
 [architecture](docs/architecture.md), [networking](docs/networking.md), and
 [concurrency](docs/concurrency.md).
 
+## Data model and behavior
+
+| Type | Internal representation | Typical use |
+| --- | --- | --- |
+| String | Java `String` | Text, tokens, and counter values |
+| List | `Deque<String>` | Ordered work queues |
+| Set | `Set<String>` | Unique membership |
+| Hash | `Map<String, String>` | Records with named fields |
+| Sorted set | Score map plus ordered entries | Rankings and priority queues |
+
+The keyspace uses a concurrent map. Collection values are updated through
+focused storage operations, and compound collection operations synchronize on
+the value. Sorted-set order is deterministic by score and then member name.
+Counter updates are atomic per key, preserve an existing TTL, and reject
+invalid integers and signed 64-bit overflow.
+
+Expiration timestamps are tracked separately from values. Reads and writes
+perform lazy expiration checks, while a scheduler removes expired keys that
+have not been accessed. See the [storage](docs/storage-engine.md) and
+[expiration](docs/expiration.md) guides for details.
+
