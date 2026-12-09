@@ -69,3 +69,13 @@ syntax, return values, and edge cases.
 See the full [command reference](COMMANDS.md) and the
 [compatibility guide](docs/compatibility.md).
 
+## A quick look
+
+The looping terminal capture walks through a live-style session with strings,
+counters, lists, and expiration commands. The animation is stored in this
+repository, so the README does not rely on an external image host.
+
+<p align="center">
+  <img src="docs/assets/myredis-terminal-demo.gif" alt="Animated terminal session showing PING, SET, GET, INCR, LPUSH, and LRANGE commands against MyRedis" width="920">
+</p>
+
