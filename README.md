@@ -271,3 +271,24 @@ container-specific configuration binds to `0.0.0.0` so published ports are
 reachable. Apply network controls before exposing the container beyond a
 trusted environment; see [security guidance](docs/security.md).
 
+## Build and verification
+
+Run the automated test suite and package the executable JAR:
+
+```bash
+mvn test
+mvn package
+```
+
+Compile the separate JMH benchmark sources when needed:
+
+```bash
+mvn test-compile
+```
+
+Tests cover storage types, expiration, protocol framing and malformed input,
+transactions, Pub/Sub, connection limits, persistence recovery, configuration,
+and shutdown behavior. The GitHub Actions workflow also builds the Docker image
+and runs container health and persistence smoke checks. Benchmark sources and
+methodology are documented in [benchmarking](docs/benchmarking.md).
+
