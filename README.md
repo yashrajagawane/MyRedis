@@ -23,3 +23,15 @@
 
 ---
 
+## Why MyRedis
+
+MyRedis is a small, readable server for exploring the ideas behind an
+in-memory data store. It implements its own TCP server and RESP2 command path,
+then connects that path to typed storage, expiration, persistence, and runtime
+diagnostics. Redis itself is not a runtime dependency; neither are Jedis,
+Lettuce, Spring Boot, or another Redis implementation.
+
+The project is intended for learning, local development, demonstrations, and
+controlled experiments. It is **not a drop-in replacement for Redis** and
+does not claim complete Redis compatibility or production-grade hardening.
+
