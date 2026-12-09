@@ -71,7 +71,7 @@ See the full [command reference](COMMANDS.md) and the
 
 ## A quick look
 
-The looping terminal capture walks through a live-style session with strings,
+The looping terminal animation walks through a sample session with strings,
 counters, lists, and expiration commands. The animation is stored in this
 repository, so the README does not rely on an external image host.
 
@@ -316,3 +316,33 @@ Pub/Sub uses bounded subscriber queues, so a slow subscriber may miss messages.
 These limits are intentional and are useful context for experiments and
 contributions.
 
+## Project layout
+
+```text
+src/main/java/com/myredis/
+├── command/        Command definitions, parser, and registry
+├── config/         Defaults, file/env/CLI loading, and validation
+├── expiration/     TTL bookkeeping and active cleanup
+├── observability/  Process-local metrics exposed by INFO
+├── persistence/    AOF, snapshots, and recovery
+├── protocol/       RESP2 decoder, encoder, and limits
+├── server/         TCP lifecycle, client handling, Pub/Sub, connections
+└── storage/        Concurrent typed in-memory keyspace
+src/test/java/      Unit, integration, persistence, load, and benchmark sources
+docs/               Architecture, operations, protocol, and design guides
+```
+
+Useful references: [command reference](COMMANDS.md) ·
+[architecture](docs/architecture.md) · [configuration](docs/configuration.md) ·
+[testing](docs/testing.md) · [design decisions](docs/design-decisions.md).
+
+## Contributing
+
+Keep changes aligned with the boundaries between networking, protocol,
+commands, storage, expiration, persistence, and observability. For behavior
+changes, include focused tests and update the relevant documentation. Run
+`mvn test` before proposing a change.
+
+## License
+
+MyRedis is released under the [MIT License](LICENSE).
