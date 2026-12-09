@@ -292,3 +292,27 @@ and shutdown behavior. The GitHub Actions workflow also builds the Docker image
 and runs container health and persistence smoke checks. Benchmark sources and
 methodology are documented in [benchmarking](docs/benchmarking.md).
 
+## Compatibility and security
+
+MyRedis supports a tested subset of RESP2 and Redis-style commands. It handles
+command arrays of bulk strings, nulls, arrays, errors, pipelined requests, and
+partial TCP reads. Compatibility is command-by-command; check the
+[compatibility matrix](docs/compatibility.md) before relying on Redis-specific
+behavior.
+
+The default local configuration binds to loopback. Docker uses a separate
+configuration that binds to `0.0.0.0` for published ports. Optional password
+authentication is disabled by default and sends credentials without TLS.
+MyRedis has no TLS, ACLs, replication, clustering, encrypted persistence,
+memory quota, or eviction policy. Use trusted networks and firewall rules;
+this project is not hardened as a public internet-facing service. See
+[security boundaries](docs/security.md).
+
+## Current scope
+
+MyRedis is a single-process, in-memory store with optional local persistence.
+Its transaction queue executes commands in order but does not provide rollback.
+Pub/Sub uses bounded subscriber queues, so a slow subscriber may miss messages.
+These limits are intentional and are useful context for experiments and
+contributions.
+
