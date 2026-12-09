@@ -216,3 +216,35 @@ These mechanisms are single-process persistence, not replication or backup.
 Read [persistence and recovery](docs/persistence.md) for guarantees and
 operational limitations.
 
+## Configuration
+
+Configuration is applied in this order:
+
+```text
+built-in defaults → config file → MYREDIS_* environment → CLI options
+```
+
+Use the checked-in [myredis.conf](myredis.conf), or pass a custom file with
+`--config <path>`. Common settings are shown below; the
+[configuration guide](docs/configuration.md) lists every environment variable.
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `host` | `127.0.0.1` | Bind address |
+| `port` | `6379` | TCP port; `0` chooses an ephemeral port |
+| `aof.enabled` | `true` | Enable AOF and snapshots |
+| `aof.fsync` | `ALWAYS` | `ALWAYS`, `EVERY_SECOND`, or `NEVER` |
+| `snapshot.interval.seconds` | `60` | Periodic snapshot interval; `0` disables periodic snapshots |
+| `limits.max.value.bytes` | `16777216` | Maximum RESP bulk or plain-text command size |
+| `limits.max.array.elements` | `1024` | Maximum RESP command-array length |
+| `limits.max.connections` | `10000` | Maximum concurrent client connections |
+| `auth.password` | empty | Optional shared password; empty disables authentication |
+| `limits.client.idle.timeout.seconds` | `0` | Idle timeout; `0` disables it |
+| `limits.max.commands.per.second` | `0` | Per-client rate limit; `0` disables it |
+
+Example override:
+
+```bash
+java -jar target/myredis-0.1.0-SNAPSHOT.jar --port 6380 --aof-fsync EVERY_SECOND
+```
+
