@@ -35,3 +35,16 @@ The project is intended for learning, local development, demonstrations, and
 controlled experiments. It is **not a drop-in replacement for Redis** and
 does not claim complete Redis compatibility or production-grade hardening.
 
+## Capabilities
+
+| Area | What you can explore |
+| --- | --- |
+| **Networking** | Custom blocking TCP server, Java 21 virtual-thread client handling, connection limits, and idle timeouts |
+| **Protocol** | RESP2 command arrays and a simple line-based interface, with bounded request sizes |
+| **Data** | Strings, lists, sets, hashes, sorted sets, and signed 64-bit counters |
+| **Expiration** | `EXPIRE`, `PEXPIRE`, `TTL`, and `PERSIST`, with lazy checks and scheduled cleanup |
+| **Durability** | Append-only file (AOF), configurable fsync policy, atomic snapshots, and snapshot-plus-AOF recovery |
+| **Coordination** | Per-connection `MULTI`/`EXEC`/`DISCARD` command queues and bounded-queue Pub/Sub |
+| **Operations** | Optional password authentication, per-client rate limiting, `INFO` metrics, structured logs, Docker, and CI |
+| **Learning tools** | Focused documentation, automated tests, and separate JMH benchmark sources |
+
