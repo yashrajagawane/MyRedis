@@ -77,6 +77,7 @@ connections. Invalid values fail during startup validation.
 
 ## Deliberate scope boundaries
 
-The current architecture does not implement Redis transactions, Pub/Sub,
-authentication, clustering, replication, or full Redis command compatibility.
-Those are separate design decisions, not implicit promises of this project.
+The server implements per-connection `MULTI`, `EXEC`, and `DISCARD` queueing,
+Pub/Sub, and optional password authentication. These features are handled in the
+connection layer rather than the command registry. MyRedis does not implement
+full Redis command compatibility, ACLs, TLS, replication, or clustering.
