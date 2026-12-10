@@ -9,6 +9,8 @@ the code that is actually running today.
 flowchart LR
     Client[RESP2 or plain-text client] --> Listener[TCP listener]
     Listener --> Handler[ClientHandler per connection]
+    Handler --> Connection[AUTH, transactions, Pub/Sub]
+    Connection --> Broker[PubSubBroker]
     Handler --> Decoder[RespDecoder]
     Decoder --> Parser[CommandParser and registry]
     Parser --> Storage[InMemoryStorageEngine]
