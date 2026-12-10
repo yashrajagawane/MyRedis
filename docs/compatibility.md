@@ -35,8 +35,9 @@ in several areas:
 - Sorted-set ordering and command options are limited to the documented subset.
 - Responses are encoded from the command-specific response mapping rather than
   from a general Redis value protocol.
-- Nested request arrays, authentication, ACLs,
-  replication, clustering, and TLS are not implemented.
+- Nested request arrays, ACLs, replication, clustering, and TLS are not
+  implemented. Optional shared-password authentication is supported; it is not
+  a Redis ACL implementation and does not add TLS.
 - Redis command aliases and options not listed in [COMMANDS.md](../COMMANDS.md)
   should be treated as unsupported.
 

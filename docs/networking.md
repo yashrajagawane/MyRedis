@@ -48,8 +48,10 @@ while the server is still running.
 
 ## Current tradeoffs
 
-The server does not use NIO selectors, TLS, authentication, request-rate
-limiting, idle timeouts, or a bounded command executor. Virtual threads reduce
-the cost of blocked handlers, but connection and payload limits remain
-important operational controls. End-to-end network p95/p99 benchmarks are not
-yet part of the automated benchmark suite.
+The server uses a blocking `ServerSocket`, not NIO selectors, and does not
+provide TLS or a bounded command executor. Optional password authentication,
+idle timeouts, and per-client fixed-window command rate limits are available
+through configuration. Virtual threads reduce the cost of blocked handlers,
+but connection and payload limits remain important operational controls.
+End-to-end network p95/p99 benchmarks are not yet part of the automated
+benchmark suite.

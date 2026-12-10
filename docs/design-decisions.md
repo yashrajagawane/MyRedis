@@ -52,8 +52,9 @@ depend on the wire format.
 A blocking `ServerSocket` and virtual-thread handlers are simpler than a
 selector-based reactor for this single-process project. The design keeps
 networking ownership clear and is sufficient for the current scope. NIO,
-backpressure controls, and idle timeouts remain possible future work if
-measurements demonstrate a need.
+general backpressure controls remain possible future work if measurements
+demonstrate a need. Client idle timeouts are already available as a configurable
+connection setting.
 
 ## Lightweight metrics instead of a metrics dependency
 
@@ -65,6 +66,7 @@ rather than Prometheus/OpenTelemetry integration.
 ## Explicit compatibility boundaries
 
 MyRedis documents supported commands and return types rather than claiming full
-Redis compatibility. Transactions, Pub/Sub, authentication, replication,
-clustering, and complete RESP data-model support require separate designs and
-tests before they should be introduced or advertised.
+Redis compatibility. The current implementation includes connection-scoped
+transactions, Pub/Sub, and optional password authentication, with the limits
+described in the command and security guides. ACLs, replication, clustering,
+and complete RESP data-model support remain outside the current scope.

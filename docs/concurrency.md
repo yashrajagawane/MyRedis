@@ -50,6 +50,8 @@ JMH `ConcurrentStorageBenchmark` measures direct in-memory increments at one,
 10, and 100 threads. These results are storage-engine measurements; they do
 not represent TCP throughput or p95/p99 network latency.
 
-The current design does not guarantee fairness across arbitrary commands,
-bounded memory usage, multi-node consistency, or isolation semantics equivalent
-to Redis transactions. Those capabilities require separate design work.
+The server supports per-connection `MULTI`, `EXEC`, and `DISCARD` queueing.
+Queued commands execute in order, but the queue does not roll back commands
+that have already run and does not claim Redis transaction isolation semantics.
+The current design also does not guarantee fairness across arbitrary commands,
+bounded memory usage, or multi-node consistency.

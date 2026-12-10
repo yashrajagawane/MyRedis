@@ -62,9 +62,12 @@ sets. Unknown CLI options and missing option values are rejected.
 
 Persistence paths must be non-blank and valid Java NIO filesystem paths. They
 are passed to Java NIO and parent directories are created by the persistence
-writers when needed. Operators should still choose paths with
-appropriate ownership and permissions; MyRedis does not provide path sandboxing
-or authentication.
+writers when needed. Operators should still choose paths with appropriate
+ownership and permissions; MyRedis does not sandbox configured paths.
+
+Optional shared-password authentication is configured with `auth.password` or
+`MYREDIS_AUTH_PASSWORD`. It is disabled by default, and credentials are sent in
+plaintext because MyRedis does not provide TLS.
 
 Docker copies `docker-myredis.conf` into the image and stores persistence data
 under `/app/data`. That container-specific configuration binds to `0.0.0.0`
