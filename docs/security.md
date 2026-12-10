@@ -18,7 +18,7 @@ network boundary.
 - The Docker image runs the server as the non-root `myredis` user.
 - Optional password authentication can require `AUTH` before normal commands.
 - An optional client idle timeout closes inactive connections to limit resource retention.
-- An optional per-client command rate limit reduces command flooding and authentication brute-force pressure.
+- An optional per-client command rate limit uses a one-second fixed window to limit command flooding; `0` disables it by default.
 - The Docker image declares SIGTERM as its stop signal and uses container-aware
   JVM memory sizing.
 - Docker persistence is isolated under the `/app/data` volume.
