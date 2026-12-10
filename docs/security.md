@@ -39,12 +39,12 @@ procedures rather than exposing them over the network.
 
 ## Current limitations
 
-MyRedis currently has no TLS, ACLs, encryption at rest,
-multi-tenant isolation, audit log, replication authentication, or network-level
-command allowlist. It also does not provide a memory quota or a request-rate
-limiter. The command rate limiter is per client and uses a one-second fixed
-window; it is not a distributed or identity-aware rate limiter. These limitations are intentional scope boundaries and must be
-considered in any deployment threat model.
+MyRedis currently has no TLS, ACLs, encryption at rest, multi-tenant isolation,
+audit log, replication authentication, network-level command allowlist, or
+memory quota. The optional command rate limiter is per client and uses a
+one-second fixed window. It is not distributed or identity-aware, and it does
+not replace network-level abuse controls. These limits should be considered in
+any deployment threat model.
 
 When `auth.password` is non-empty, clients must authenticate with `AUTH password`
 before using storage, transactions, or Pub/Sub commands. Authentication is
