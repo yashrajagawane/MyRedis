@@ -106,5 +106,5 @@ Counter commands create a missing key at the requested value, preserve an existi
 - Operations on an incompatible data type return a `WRONGTYPE` error.
 - Empty keys are rejected.
 - Numeric parsing, sorted-set scores, and overflow are validated.
-- Pub/Sub, authentication, and full Redis command compatibility are not implemented.
+- MyRedis implements only the command subset listed in this reference. ACLs, TLS, replication, clustering, and full Redis command compatibility are not implemented.
 - Maximum RESP value size, array size, and client connections are configurable; see [README.md](README.md).
