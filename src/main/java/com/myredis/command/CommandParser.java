@@ -9,7 +9,7 @@ import com.myredis.expiration.ExpirationManager;
 import com.myredis.persistence.PersistenceManager;
 import com.myredis.observability.ServerMetrics;
 
-/** Converts the Phase 2 whitespace command format into an executable command. */
+/** Resolves command arguments and creates an executable command with shared services. */
 public final class CommandParser {
     private final CommandRegistry registry;
     private final StorageEngine storage;

@@ -6,7 +6,7 @@ import com.myredis.persistence.PersistenceManager;
 import com.myredis.observability.ServerMetrics;
 import java.util.List;
 
-/** Per-request context passed to a command. Storage is added in Phase 3. */
+/** Immutable arguments and shared services available during one command execution. */
 public record CommandContext(List<String> arguments, StorageEngine storage, ExpirationManager expiration,
                              PersistenceManager persistence, ServerMetrics metrics) {
     public CommandContext {
