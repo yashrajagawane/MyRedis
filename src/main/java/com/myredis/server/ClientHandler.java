@@ -228,6 +228,7 @@ public final class ClientHandler implements Runnable {
                 clearTransaction();
                 writeResponse(CommandResult.error("EXECABORT Transaction discarded because of previous errors."), name, arguments, resp, output);
             } else {
+                // Execute queued commands in order; completed mutations are not rolled back if a later one fails.
                 List<CommandResult> results = transactionQueue.stream().map(CommandParser.ParsedCommand::execute).toList();
                 List<String> commandNames = transactionQueue.stream().map(CommandParser.ParsedCommand::name).toList();
                 clearTransaction();
