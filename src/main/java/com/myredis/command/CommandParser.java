@@ -84,6 +84,7 @@ public final class CommandParser {
             long startedAt = System.nanoTime();
             try {
                 if (!isMutating(name)) return executeCommand();
+                // Keep each in-memory mutation ordered with its corresponding AOF append.
                 return persistence.withMutation(() -> {
                     CommandResult result = executeCommand();
                     if (!result.response().startsWith("-ERR")) {
