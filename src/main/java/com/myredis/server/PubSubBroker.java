@@ -38,6 +38,7 @@ public final class PubSubBroker {
         if (queues == null) return 0;
         int delivered = 0;
         List<String> event = List.of("message", channel, message);
+        // Keep publishers non-blocking; a full subscriber queue drops this event.
         for (BlockingQueue<List<String>> queue : queues) {
             if (queue.offer(event)) delivered++;
         }

@@ -20,6 +20,7 @@ public final class ConnectionRegistry {
     }
 
     public synchronized boolean register(Socket socket) {
+        // Keep the capacity check and registration atomic across concurrent accepts.
         if (!accepting || sockets.size() >= maxConnections) return false;
         return sockets.add(socket);
     }

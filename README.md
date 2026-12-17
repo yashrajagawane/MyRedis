@@ -174,6 +174,21 @@ For the code-level boundaries and concurrency notes, see
 [architecture](docs/architecture.md), [networking](docs/networking.md), and
 [concurrency](docs/concurrency.md).
 
+## Code map
+
+These files are useful starting points when following a request through the
+implementation:
+
+| Start here | Responsibility |
+| --- | --- |
+| [`MyRedisApplication`](src/main/java/com/myredis/MyRedisApplication.java) | Loads configuration, builds shared services, recovers persisted data, and starts the listener |
+| [`MyRedisServer`](src/main/java/com/myredis/server/MyRedisServer.java) and [`ClientHandler`](src/main/java/com/myredis/server/ClientHandler.java) | Accepts connections and manages each client's protocol and connection-scoped features |
+| [`RespDecoder`](src/main/java/com/myredis/protocol/RespDecoder.java) and [`RespEncoder`](src/main/java/com/myredis/protocol/RespEncoder.java) | Converts between TCP bytes and the supported RESP2 command and response forms |
+| [`CommandParser`](src/main/java/com/myredis/command/CommandParser.java) and [`CommandRegistry`](src/main/java/com/myredis/command/CommandRegistry.java) | Resolves command names and coordinates command execution |
+| [`InMemoryStorageEngine`](src/main/java/com/myredis/storage/InMemoryStorageEngine.java) | Stores typed values and handles per-key operations |
+| [`ExpirationManager`](src/main/java/com/myredis/expiration/ExpirationManager.java) and [`ExpirationScheduler`](src/main/java/com/myredis/expiration/ExpirationScheduler.java) | Tracks TTL metadata and cleans expired keys |
+| [`PersistenceManager`](src/main/java/com/myredis/persistence/PersistenceManager.java) | Orders AOF writes, snapshots, recovery, and shutdown |
+
 ## Data model and behavior
 
 | Type | Internal representation | Typical use |

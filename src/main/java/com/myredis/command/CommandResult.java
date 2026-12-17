@@ -2,7 +2,7 @@ package com.myredis.command;
 
 import java.util.List;
 
-/** Plain-text response used by the Phase 2 protocol adapter. */
+/** Logical command result that the selected protocol encoder formats for the client. */
 public record CommandResult(String response, List<String> arrayValues) {
     public CommandResult(String response) {
         this(response, null);

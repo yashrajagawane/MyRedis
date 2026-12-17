@@ -24,7 +24,7 @@ import java.util.concurrent.BlockingQueue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Handles one Phase 1 client connection with a temporary acknowledgement protocol. */
+/** Owns one client connection, including RESP handling and connection-scoped commands. */
 public final class ClientHandler implements Runnable {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientHandler.class);
 
@@ -228,6 +228,7 @@ public final class ClientHandler implements Runnable {
                 clearTransaction();
                 writeResponse(CommandResult.error("EXECABORT Transaction discarded because of previous errors."), name, arguments, resp, output);
             } else {
+                // Execute queued commands in order; completed mutations are not rolled back if a later one fails.
                 List<CommandResult> results = transactionQueue.stream().map(CommandParser.ParsedCommand::execute).toList();
                 List<String> commandNames = transactionQueue.stream().map(CommandParser.ParsedCommand::name).toList();
                 clearTransaction();
@@ -260,6 +261,7 @@ public final class ClientHandler implements Runnable {
     }
 
     private boolean allowCommand() {
+        // This per-connection fixed window resets as a whole; it is not a rolling rate limit.
         long now = System.nanoTime();
         if (now - rateWindowStartedNanos >= 1_000_000_000L) {
             rateWindowStartedNanos = now;

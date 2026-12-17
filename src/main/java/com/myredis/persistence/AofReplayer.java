@@ -23,6 +23,7 @@ public final class AofReplayer {
                 long recordStart = file.getFilePointer();
                 String line = file.readLine();
                 if (line == null || line.isBlank()) continue;
+                // Only an unterminated final record is treated as a torn append; earlier corruption fails.
                 if (file.getFilePointer() >= fileSize && !hasRecordTerminator(file, recordStart)) {
                     file.setLength(recordStart);
                     return replayed;
