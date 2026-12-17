@@ -17,7 +17,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Blocking TCP server used as the networking baseline for Phase 1. */
+/** Blocking TCP listener that assigns each accepted client a virtual thread. */
 public final class MyRedisServer {
     private static final Logger LOGGER = LoggerFactory.getLogger(MyRedisServer.class);
 

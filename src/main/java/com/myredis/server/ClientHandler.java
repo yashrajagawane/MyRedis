@@ -24,7 +24,7 @@ import java.util.concurrent.BlockingQueue;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
-/** Handles one Phase 1 client connection with a temporary acknowledgement protocol. */
+/** Owns one client connection, including RESP handling and connection-scoped commands. */
 public final class ClientHandler implements Runnable {
     private static final Logger LOGGER = LoggerFactory.getLogger(ClientHandler.class);
 

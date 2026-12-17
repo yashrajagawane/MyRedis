@@ -9,7 +9,7 @@ import com.myredis.persistence.PersistenceManager;
 import com.myredis.server.MyRedisServer;
 import com.myredis.storage.InMemoryStorageEngine;
 
-/** Application entry point for the Phase 1 TCP server. */
+/** Wires shared services, recovers persisted data, and starts the server. */
 public final class MyRedisApplication {
     private MyRedisApplication() {
     }
