@@ -260,6 +260,7 @@ public final class ClientHandler implements Runnable {
     }
 
     private boolean allowCommand() {
+        // This per-connection fixed window resets as a whole; it is not a rolling rate limit.
         long now = System.nanoTime();
         if (now - rateWindowStartedNanos >= 1_000_000_000L) {
             rateWindowStartedNanos = now;
