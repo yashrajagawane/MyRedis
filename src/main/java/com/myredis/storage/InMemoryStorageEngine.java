@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.HashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** Thread-safe String storage for concurrent Phase 4 clients. */
+/** Thread-safe typed keyspace with per-value coordination for mutable collections. */
 public final class InMemoryStorageEngine implements StorageEngine {
     private final Map<String, RedisObject> values = new ConcurrentHashMap<>();
     private final ExpirationManager expiration;
@@ -36,6 +36,7 @@ public final class InMemoryStorageEngine implements StorageEngine {
             String key = entry.getKey();
             RedisObject object = entry.getValue();
             if (removeIfExpired(key)) continue;
+            // Copy one complete value at a time so snapshots never capture half a collection update.
             synchronized (object) {
                 switch (object.type()) {
                     case STRING -> commands.add(List.of("SET", key, (String) object.value()));
