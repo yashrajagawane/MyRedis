@@ -498,6 +498,7 @@ public final class InMemoryStorageEngine implements StorageEngine {
         if (!expiration.isExpired(key)) return false;
         RedisObject expiredObject = values.get(key);
         if (expiredObject == null) return false;
+        // Do not remove a replacement that was installed after this object was read.
         boolean removed = values.remove(key, expiredObject);
         if (removed) expiration.removeExpiry(key);
         return removed;
